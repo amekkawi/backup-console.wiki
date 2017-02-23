@@ -23,7 +23,7 @@
       * `clientKey` hex hash (example: af6c3e) used in e-mail to identify source
       * `accessKeyId` null initially. AWS access key ID associated with this user
    * Optionally generate access key/secret in console to be used by a client to send e-mail and update `accessKeyId` in DynamoDB record for client
-* E-mail sent from clients to `${emailPrefix}+${clientId}.${clientKey$}@${sesDomain}`
+* E-mail sent from clients to `${emailPrefix}+${clientId}.${clientKey}@${sesDomain}`
    * `emailPrefix` default: "backup-console"
    * `sesDomain` example: "ses.andremekkawi.com"
 * Lambda (request/response) queries dynamodb table to verify `clientId` and `clientKey`
