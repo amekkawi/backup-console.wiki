@@ -10,9 +10,13 @@
 ## Install
 
 * Run CloudFormation:
+   * Verify SES domain (or create one via Route53?)
    * Create IAM Policies (see bottom)
    * Create IAM User
    * Create IAM Role
+   * Create S3 Bucket
+   * Create Lambda Function
+   * Add SES email receiving rule (defaults to the active rule set)
 * Using an IAM user that can X run install script
 
 ## Flow
@@ -84,5 +88,28 @@
             ]
         }
     ]
+}
+```
+
+## S3 Bucket Policy
+
+```
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Effect": "Allow",
+			"Principal": {
+				"Service": "ses.amazonaws.com"
+			},
+			"Action": "s3:PutObject",
+			"Resource": "arn:aws:s3:::${s3BucketName}/email-messages/*",
+			"Condition": {
+				"StringEquals": {
+					"aws:Referer": "${accId}"
+				}
+			}
+		}
+	]
 }
 ```
