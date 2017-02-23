@@ -113,3 +113,40 @@
 	]
 }
 ```
+
+## Lambda Function Policy
+
+```
+{
+    "Version": "2012-10-17",
+    "Id": "default",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "ses.amazonaws.com"
+            },
+            "Action": "lambda:InvokeFunction",
+            "Resource": "arn:aws:lambda:${region}:${acctId}:function:${prefix || "backup-console"}-lambda-function",
+            "Condition": {
+                "StringEquals": {
+                    "AWS:SourceAccount": "${acctId}"
+                }
+            }
+        },
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "apigateway.amazonaws.com"
+            },
+            "Action": "lambda:InvokeFunction",
+            "Resource": "arn:aws:lambda:${region}:${acctId}:function:${prefix || "backup-console"}-lambda-function",
+            "Condition": {
+                "ArnLike": {
+                    "AWS:SourceArn": "arn:aws:execute-api:${region}:${acctId}:TODO"
+                }
+            }
+        }
+    ]
+}
+```
