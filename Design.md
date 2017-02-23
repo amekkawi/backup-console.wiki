@@ -1,5 +1,3 @@
-# Backup Console Design Ideas
-
 ## Features
 
 * Notifications when backups fail
