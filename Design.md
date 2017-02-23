@@ -1,0 +1,90 @@
+# Backup Console Design Ideas
+
+## Features
+
+* Notifications when backups fail
+* Digest e-mail (weekly/biweekly/monthly) for backup summary per client
+* Plot stats over time (day/week/month)
+   * Uploaded files/bytes
+   * Backup counts
+   * Total usage over time? See also [BucketSizeBytes metric](http://serverfault.com/a/710080) in CloudWatch.
+
+## Install
+
+* Run CloudFormation:
+   * Create IAM Policies (see bottom)
+   * Create IAM User
+   * Create IAM Role
+* Using an IAM user that can X run install script
+
+## Flow
+
+* Create a client in the app
+   * Generate access key/secret in console to be used by a client
+   * Create DynamoDB record for client
+      * `clientId` numeric ID (example: 123456) as primary key
+      * `clientKey` hex hash (example: af6c3e) used in e-mail to identify source
+      * `accessKeyId` AWS access key ID associated with this user
+* E-mail sent from clients to `${emailPrefix}+${clientId}.${clientKey$}@${sesDomain}`
+   * `emailPrefix` default: "arq-console"
+   * `sesDomain` example: "ses.andremekkawi.com"
+* Lambda (request/response) queries dynamodb table to verify `clientId` and `clientKey`
+* E-mail body placed into S3 bucket
+* Lambda (event) processes e-mail
+   * Download e-mail content from S3 using message ID in e-mail headers
+   * Extract data points from HTML body:
+      * Success or error
+      * Date and time
+      * Files uploaded (possible?)
+      * Bytes uploaded
+   * Create DynamoDB record for backup
+   * Increment (conditional update) DynamoDB record for daily (weekly/monthly ?) totals
+   
+## IAM Policies
+
+### `arn:aws:iam::${acctId}:policy/${prefix || "arq-console"}-ses-sendemail-policy`
+
+```
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "ses:SendRawEmail",
+            "Resource": "arn:aws:ses:${region}:${acctId}:identity/${sesDomain}",
+            "Condition": {
+                "ForAllValues:StringLike": {
+                    "ses:Recipients": [
+                        "${prefix || "arq-console"}+*@${sesDomain}"
+                    ]
+                }
+            }
+        }
+    ]
+}
+```
+
+### `arn:aws:iam::${acctId}:policy/${prefix || "arq-console"}-lambda-policy`
+
+```
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "logs:CreateLogGroup",
+            "Resource": "arn:aws:logs:us-east-1:493678911134:/aws/lambda/processArqEmail"
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+            ],
+            "Resource": [
+                "arn:aws:logs:us-east-1:493678911134:log-group:/aws/lambda/processArqEmail:*"
+            ]
+        }
+    ]
+}
+```
