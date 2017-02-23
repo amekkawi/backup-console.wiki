@@ -24,7 +24,7 @@
       * `clientKey` hex hash (example: af6c3e) used in e-mail to identify source
       * `accessKeyId` AWS access key ID associated with this user
 * E-mail sent from clients to `${emailPrefix}+${clientId}.${clientKey$}@${sesDomain}`
-   * `emailPrefix` default: "arq-console"
+   * `emailPrefix` default: "backup-console"
    * `sesDomain` example: "ses.andremekkawi.com"
 * Lambda (request/response) queries dynamodb table to verify `clientId` and `clientKey`
 * E-mail body placed into S3 bucket
@@ -40,7 +40,7 @@
    
 ## IAM Policies
 
-### `arn:aws:iam::${acctId}:policy/${prefix || "arq-console"}-ses-sendemail-policy`
+### `arn:aws:iam::${acctId}:policy/${prefix || "backup-console"}-ses-sendemail-policy`
 
 ```
 {
@@ -53,7 +53,7 @@
             "Condition": {
                 "ForAllValues:StringLike": {
                     "ses:Recipients": [
-                        "${prefix || "arq-console"}+*@${sesDomain}"
+                        "${prefix || "backup-console"}+*@${sesDomain}"
                     ]
                 }
             }
@@ -62,7 +62,7 @@
 }
 ```
 
-### `arn:aws:iam::${acctId}:policy/${prefix || "arq-console"}-lambda-policy`
+### `arn:aws:iam::${acctId}:policy/${prefix || "backup-console"}-lambda-policy`
 
 ```
 {
@@ -71,7 +71,7 @@
         {
             "Effect": "Allow",
             "Action": "logs:CreateLogGroup",
-            "Resource": "arn:aws:logs:us-east-1:493678911134:/aws/lambda/processArqEmail"
+            "Resource": "arn:aws:logs:${region}:${acctId}:/aws/lambda/${prefix || "backup-console"}-lambda-function"
         },
         {
             "Effect": "Allow",
@@ -80,7 +80,7 @@
                 "logs:PutLogEvents"
             ],
             "Resource": [
-                "arn:aws:logs:us-east-1:493678911134:log-group:/aws/lambda/processArqEmail:*"
+                "arn:aws:logs:${region}:${acctId}:log-group:/aws/lambda/${prefix || "backup-console"}-lambda-function:*"
             ]
         }
     ]
