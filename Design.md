@@ -18,11 +18,11 @@
 ## Flow
 
 * Create a client in the app
-   * Generate access key/secret in console to be used by a client
    * Create DynamoDB record for client
       * `clientId` numeric ID (example: 123456) as primary key
       * `clientKey` hex hash (example: af6c3e) used in e-mail to identify source
-      * `accessKeyId` AWS access key ID associated with this user
+      * `accessKeyId` null initially. AWS access key ID associated with this user
+   * Optionally generate access key/secret in console to be used by a client to send e-mail and update `accessKeyId` in DynamoDB record for client
 * E-mail sent from clients to `${emailPrefix}+${clientId}.${clientKey$}@${sesDomain}`
    * `emailPrefix` default: "backup-console"
    * `sesDomain` example: "ses.andremekkawi.com"
